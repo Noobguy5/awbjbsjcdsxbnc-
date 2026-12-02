@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7e9e6" />
+<title>Gathered Light — A Memory Album</title>
+<meta name="description" content="An interactive 3D memory album: a hardcover book of photographs, little keepsakes and a few words of appreciation." />
+
+<link rel="preload" href="assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/caveat-400.woff2" as="font" type="font/woff2" crossorigin />
+
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <!-- ambient, non-3D background layer -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__wash"></div>
+    <div class="backdrop__bloom backdrop__bloom--a"></div>
+    <div class="backdrop__bloom backdrop__bloom--b"></div>
+    <div class="backdrop__bloom backdrop__bloom--c"></div>
+    <canvas id="ambient" class="ambient"></canvas>
+    <div class="backdrop__grain"></div>
+  </div>
+
+  <!-- the 3D album -->
+  <canvas id="stage" class="stage" aria-label="Interactive 3D photo album"></canvas>
+  <div class="stage__vignette" aria-hidden="true"></div>
+
+  <!-- header -->
+  <header class="topbar">
+    <a class="brand" href="#" id="brand" aria-label="Gathered Light">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+          <path d="M12 3.6c1.9 2.1 3 4.2 3 6.2 0 2.4-1.6 4.2-3 4.9-1.4-.7-3-2.5-3-4.9 0-2 1.1-4.1 3-6.2Z"/>
+          <path d="M12 14.7V21"/><path d="M12 17.4c1.7-.3 2.9-1.3 3.4-2.7"/><path d="M12 19c-1.5-.2-2.6-1.1-3.1-2.4"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__title">Gathered Light</span>
+        <span class="brand__sub">a memory album</span>
+      </span>
+    </a>
+
+    <div class="topbar__actions">
+      <button class="iconbtn" id="btn-sound" type="button" aria-pressed="false" aria-label="Turn music on" title="Music">
+        <span class="iconbtn__on">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.6a8 8 0 0 1 0 10.8"/>
+          </svg>
+        </span>
+        <span class="iconbtn__off">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3L12 5v14l-5-4.5H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="iconbtn" id="btn-help" type="button" aria-label="How to use the album" title="Help">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.2 2.4c-.6.2-.9.8-.9 1.5v.4"/><path d="M12 17.1v.1"/>
+        </svg>
+      </button>
+
+      <button class="iconbtn" id="btn-full" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4.5H4.5V9"/><path d="M15 4.5h4.5V9"/><path d="M9 19.5H4.5V15"/><path d="M15 19.5h4.5V15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- first-visit nudge -->
+  <p class="hint" id="hint">
+    <span class="hint__desktop">Click the album to open it</span>
+    <span class="hint__touch">Tap the album to open it</span>
+  </p>
+
+  <!-- lower controls -->
+  <footer class="controls" id="controls">
+    <button class="navbtn" id="btn-prev" type="button" aria-label="Previous page">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+    </button>
+
+    <div class="pager" aria-live="polite">
+      <span class="pager__now" id="page-current">1</span>
+      <span class="pager__line"></span>
+      <span class="pager__all" id="page-total">4</span>
+      <span class="pager__label" id="page-label">spread</span>
+    </div>
+
+    <button class="navbtn" id="btn-next" type="button" aria-label="Next page">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+    </button>
+  </footer>
+
+  <!-- ============ photo viewer ============ -->
+  <div class="overlay overlay--viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photograph viewer" hidden>
+    <button class="overlay__close" id="viewer-close" type="button" aria-label="Close photograph">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button class="overlay__nav overlay__nav--prev" id="viewer-prev" type="button" aria-label="Previous photograph">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
+    </button>
+    <figure class="viewer__figure">
+      <div class="viewer__frame">
+        <div class="viewer__mat">
+          <img class="viewer__img" id="viewer-img" alt="" />
+        </div>
+      </div>
+      <figcaption class="viewer__cap">
+        <span class="viewer__title" id="viewer-title"></span>
+        <span class="viewer__note" id="viewer-note"></span>
+        <span class="viewer__count" id="viewer-count"></span>
+      </figcaption>
+    </figure>
+    <button class="overlay__nav overlay__nav--next" id="viewer-next" type="button" aria-label="Next photograph">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ============ letter reader ============ -->
+  <div class="overlay overlay--reader" id="reader" role="dialog" aria-modal="true" aria-label="Letter" hidden>
+    <article class="letter" id="letter">
+      <button class="letter__close" id="reader-close" type="button" aria-label="Close letter">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="letter__paper">
+        <div class="letter__flourish" aria-hidden="true">
+          <svg viewBox="0 0 120 26" width="120" height="26" fill="none" stroke="currentColor" stroke-width="0.7" stroke-linecap="round">
+            <path d="M6 13h34"/><path d="M80 13h34"/>
+            <path d="M60 6.5c2.8 2.2 4.4 4.2 4.4 6.5S62.8 17.3 60 19.5c-2.8-2.2-4.4-4.2-4.4-6.5S57.2 8.7 60 6.5Z"/>
+            <path d="M45 13c1.4-2.2 3-3.3 4.6-3.3 1.9 0 3.3 1.5 3.3 3.3s-1.4 3.3-3.3 3.3"/><path d="M75 13c-1.4-2.2-3-3.3-4.6-3.3-1.9 0-3.3 1.5-3.3 3.3s1.4 3.3 3.3 3.3"/>
+          </svg>
+        </div>
+        <p class="letter__eyebrow" id="letter-eyebrow"></p>
+        <h2 class="letter__title" id="letter-title"></h2>
+        <div class="letter__body" id="letter-body"></div>
+        <p class="letter__sign" id="letter-sign"></p>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ help ============ -->
+  <div class="overlay overlay--help" id="help" role="dialog" aria-modal="true" aria-label="How to use the album" hidden>
+    <div class="helpcard">
+      <button class="letter__close" id="help-close" type="button" aria-label="Close help">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="helpcard__eyebrow">How to wander through</p>
+      <h2 class="helpcard__title">A few gentle instructions</h2>
+      <ul class="helpcard__list">
+        <li><span>Open</span> Click the album cover.</li>
+        <li><span>Turn</span> Drag a page corner, swipe, use the arrows, or press ← →</li>
+        <li><span>Look closer</span> Click any standing photograph.</li>
+        <li><span>Read</span> The last two pages open into full letters.</li>
+        <li><span>Ambience</span> The note icon turns the music on or off.</li>
+      </ul>
+      <p class="helpcard__foot">Everything is kept only in this browser.</p>
+    </div>
+  </div>
+
+  <!-- ============ loader ============ -->
+  <div class="loader" id="loader">
+    <div class="loader__inner">
+      <svg class="loader__orn" viewBox="0 0 60 60" width="46" height="46" fill="none" stroke="currentColor" stroke-width="0.7">
+        <circle cx="30" cy="30" r="22" stroke-dasharray="2 5" opacity=".55"/>
+        <path d="M30 16c4 5 6 8.6 6 11.6 0 4-2.6 6.8-6 8.1-3.4-1.3-6-4.1-6-8.1 0-3 2-6.6 6-11.6Z"/>
+        <path d="M30 36v9"/>
+      </svg>
+      <p class="loader__title">Gathered Light</p>
+      <p class="loader__sub">opening the album…</p>
+    </div>
+  </div>
+
+  <div class="fps" id="fps" hidden></div>
+</div>
+
+<noscript>
+  <div class="noscript">This album is drawn with JavaScript and WebGL. Please enable JavaScript to open it.</div>
+</noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/photo-manager.js"></script>
+<script src="js/popups.js"></script>
+<script src="js/book.js"></script>
+<script src="js/page-turning.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/performance.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

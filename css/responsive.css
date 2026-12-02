@@ -1,0 +1,96 @@
+/* =========================================================================
+   Gathered Light — responsive refinements
+   Desktop → laptop → tablet → phone, plus short/landscape viewports.
+   ========================================================================= */
+
+/* ---------- large laptops ---------- */
+@media (max-width: 1180px){
+  .brand__sub{display:none;}
+}
+
+/* ---------- tablets ---------- */
+@media (max-width: 900px){
+  .topbar{padding:16px 18px;}
+  .brand__title{font-size:13.5px;letter-spacing:.16em;}
+  .brand__mark{width:32px;height:32px;}
+  .iconbtn{width:42px;height:42px;}
+  .controls{gap:14px;padding:6px 14px;}
+  .pager{min-width:96px;}
+  .overlay__nav{width:42px;height:42px;}
+  .overlay{padding:14px;}
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 620px){
+  .topbar{padding:12px 12px 0;align-items:flex-start;}
+  .brand{gap:8px;}
+  .brand__text{max-width:38vw;}
+  .brand__title{font-size:11.5px;letter-spacing:.14em;line-height:1.25;}
+  .topbar__actions{gap:6px;}
+  .iconbtn{width:40px;height:40px;}
+
+  .hint{bottom:104px;font-size:17px;width:80vw;}
+  .hint__desktop{display:none;}
+  .hint__touch{display:inline;}
+
+  .controls{bottom:20px;gap:8px;padding:5px 10px;}
+  .navbtn{width:42px;height:42px;}
+  .pager{min-width:88px;gap:6px;}
+  .pager__label{display:none;}
+  .pager__now{font-size:14px;}
+
+  .viewer__frame{padding:7px;}
+  .viewer__img{max-width:78vw;max-height:60vh;}
+  .overlay__nav{width:40px;height:40px;background:rgba(255,250,245,.22);}
+  .overlay__nav--prev{left:4px;}
+  .overlay__nav--next{right:4px;}
+  .overlay__close{top:8px;right:8px;width:36px;height:36px;}
+  .overlay--reader{padding:10px;}
+  .letter{max-height:90vh;}
+  .helpcard__list li{flex-direction:column;gap:2px;}
+  .helpcard__list span{min-width:0;padding-top:0;}
+}
+
+@media (max-width: 400px){
+  .brand__text{display:none;}
+  .pager{min-width:70px;}
+}
+
+/* ---------- short viewports (landscape phones, small laptops) ---------- */
+@media (max-height: 660px){
+  .hint{bottom:88px;font-size:16px;}
+  .controls{bottom:12px;}
+  .topbar{padding-top:10px;padding-bottom:0;}
+  .viewer__img{max-height:58vh;}
+  .letter{max-height:92vh;}
+}
+
+@media (max-height: 460px) and (orientation: landscape){
+  .brand__text{display:none;}
+  .hint{display:none;}
+  .controls{bottom:8px;padding:3px 10px;}
+  .navbtn{width:34px;height:34px;}
+  .iconbtn{width:34px;height:34px;}
+  .topbar{padding:8px 12px;}
+}
+
+/* ---------- touch devices: no hover affordances, bigger targets ---------- */
+@media (hover: none){
+  .hint__desktop{display:none;}
+  .hint__touch{display:inline;}
+  .iconbtn:hover{transform:none;}
+  .navbtn:hover:not(:disabled){background:transparent;transform:none;}
+}
+
+/* ---------- very wide / cinematic ---------- */
+@media (min-width: 1600px){
+  .brand__title{font-size:16px;}
+  .iconbtn{width:44px;height:44px;}
+  .controls{gap:26px;padding:9px 22px;}
+}
+
+/* ---------- print (a printed keepsake list) ---------- */
+@media print{
+  .stage,.ambient,.backdrop,.topbar,.controls,.hint,.overlay,.loader{display:none !important;}
+  body{overflow:visible;background:#fff;}
+}
